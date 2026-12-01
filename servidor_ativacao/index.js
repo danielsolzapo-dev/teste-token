@@ -1,5 +1,6 @@
 // Esta chave verifica vendas emitidas pelo vendedor. A chave que assina os recibos fica no D1.
 const PUBLICA_VENDEDOR = "a5d124bd25e8667d109e2b87d25f2afe7df351e92dfacd58d98bb7e73659d49b";
+const PUBLICAS_VENDEDORAS_ANTIGAS = ["fdd57e5f40516e3016932e0a9e1be3a2f511a1413bd49df6c2f8bf7358b54602"];
 const utf8 = new TextEncoder();
 const VENDA = utf8.encode("AutoFarmToken/Venda/v1\0");
 const RECIBO = utf8.encode("AutoFarmToken/Ativacao/v1\0");
@@ -82,8 +83,16 @@ async function verificarVenda(chave, vendedor) {
   if (emBase64(dados) !== texto || !VENDA.every((byte, i) => dados[i] === byte)) throw erro;
   const carga = dados.subarray(0, tamanho - 64);
   const dias = new DataView(carga.buffer, carga.byteOffset, carga.length).getUint32(carga.length - 4);
-  const publica = await crypto.subtle.importKey("raw", deHex(vendedor), "Ed25519", false, ["verify"]);
-  if (dias > 36500 || !await crypto.subtle.verify("Ed25519", publica, dados.subarray(carga.length), carga)) {
+  const vendedoras = Array.isArray(vendedor) ? vendedor : [vendedor];
+  let assinaturaValida = false;
+  for (const chave of vendedoras) {
+    const publica = await crypto.subtle.importKey("raw", deHex(chave), "Ed25519", false, ["verify"]);
+    if (await crypto.subtle.verify("Ed25519", publica, dados.subarray(carga.length), carga)) {
+      assinaturaValida = true;
+      break;
+    }
+  }
+  if (dias > 36500 || !assinaturaValida) {
     throw erro;
   }
   return { dias, digest: new Uint8Array(await crypto.subtle.digest("SHA-256", utf8.encode(chave))) };
@@ -175,4 +184,4 @@ export function criarServico(vendedor, relogio = () => new Date()) {
   };
 }
 
-export default criarServico(PUBLICA_VENDEDOR);
+export default criarServico([PUBLICA_VENDEDOR, ...PUBLICAS_VENDEDORAS_ANTIGAS]);

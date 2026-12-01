@@ -21,6 +21,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 
 CHAVE_PUBLICA = bytes.fromhex("a5d124bd25e8667d109e2b87d25f2afe7df351e92dfacd58d98bb7e73659d49b")
+CHAVES_PUBLICAS_ANTIGAS = (bytes.fromhex("fdd57e5f40516e3016932e0a9e1be3a2f511a1413bd49df6c2f8bf7358b54602"),)
 CHAVE_SERVIDOR = bytes.fromhex("7bfcf0e8d9e6b9ee31747576716227a0bec139569c243110a49e59cc40ba2cfc")
 URL_ATIVACAO = "https://autofarm-ativacao-licencas.fancyfern1024.chatgpt.site/ativar"
 _FORMATO = b"AutoFarmToken\x00\x01"
@@ -111,7 +112,7 @@ def _abrir_assinada(chave: str, etiqueta: str, publica: bytes) -> bytes:
 
 
 def verificar_venda(chave: str) -> int:
-    dados = _abrir_assinada(chave.strip(), "AFV1", CHAVE_PUBLICA)
+    dados = _abrir_com_chaves(chave.strip(), "AFV1", (CHAVE_PUBLICA, *CHAVES_PUBLICAS_ANTIGAS))
     dias = int.from_bytes(dados[-4:], "big")
     if dias > 36500:
         raise ValueError("A chave de venda contém um prazo inválido.")
@@ -131,11 +132,21 @@ def _licenca_dos_dados(dados: bytes, pc: str, por_venda: bool) -> Licenca:
     return Licenca(vinculo, expira, por_venda)
 
 
+def _abrir_com_chaves(chave: str, etiqueta: str, publicas: tuple[bytes, ...]) -> bytes:
+    erro = None
+    for publica in publicas:
+        try:
+            return _abrir_assinada(chave, etiqueta, publica)
+        except ValueError as atual:
+            erro = atual
+    raise erro or ValueError("Nenhuma chave pública configurada.")
+
+
 def validar_chave(chave: str, pc: str) -> Licenca:
     chave = chave.strip()
     if chave.startswith("AFA1."):
         return _licenca_dos_dados(_abrir_assinada(chave, "AFA1", CHAVE_SERVIDOR), pc, True)
-    return _licenca_dos_dados(_abrir_assinada(chave, "AF1", CHAVE_PUBLICA), pc, False)
+    return _licenca_dos_dados(_abrir_com_chaves(chave, "AF1", (CHAVE_PUBLICA, *CHAVES_PUBLICAS_ANTIGAS)), pc, False)
 
 
 class _SemRedirecionar(HTTPRedirectHandler):
