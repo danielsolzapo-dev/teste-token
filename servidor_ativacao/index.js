@@ -1,5 +1,5 @@
 // Esta chave verifica vendas emitidas pelo vendedor. A chave que assina os recibos fica no D1.
-const PUBLICA_VENDEDOR = "fdd57e5f40516e3016932e0a9e1be3a2f511a1413bd49df6c2f8bf7358b54602";
+const PUBLICA_VENDEDOR = "a5d124bd25e8667d109e2b87d25f2afe7df351e92dfacd58d98bb7e73659d49b";
 const utf8 = new TextEncoder();
 const VENDA = utf8.encode("AutoFarmToken/Venda/v1\0");
 const RECIBO = utf8.encode("AutoFarmToken/Ativacao/v1\0");
