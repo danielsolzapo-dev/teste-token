@@ -6,6 +6,8 @@ Na versão 3.7.2, o botão de histórico de versões foi removido do painel de a
 
 Na versão 3.7.3, o emissor usa um novo par de chaves. O cliente e o servidor continuam aceitando licenças e chaves de venda assinadas pelo par anterior.
 
+Na versão 3.7.4, o emissor foi provisionado com um novo par no perfil do vendedor. Os pares anteriores continuam válidos para verificar licenças existentes.
+
 Aplicativo desktop independente para Windows x64. Usa capturas da tela, imagens de referência locais e OCR para reconhecer estados visíveis do Fortnite; não lê memória do jogo, injeta DLLs nem tenta ocultar entradas do anti-cheat.
 
 [Releases de teste do Auto Farm](https://github.com/danielsolzapo-dev/teste-token/releases)

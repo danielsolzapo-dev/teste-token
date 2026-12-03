@@ -20,8 +20,11 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 
-CHAVE_PUBLICA = bytes.fromhex("a5d124bd25e8667d109e2b87d25f2afe7df351e92dfacd58d98bb7e73659d49b")
-CHAVES_PUBLICAS_ANTIGAS = (bytes.fromhex("fdd57e5f40516e3016932e0a9e1be3a2f511a1413bd49df6c2f8bf7358b54602"),)
+CHAVE_PUBLICA = bytes.fromhex("98347941b3f256d0dce4128e26fafe657ab5ae0c0bde1c5fad438affa4b368e0")
+CHAVES_PUBLICAS_ANTIGAS = (
+    bytes.fromhex("a5d124bd25e8667d109e2b87d25f2afe7df351e92dfacd58d98bb7e73659d49b"),
+    bytes.fromhex("fdd57e5f40516e3016932e0a9e1be3a2f511a1413bd49df6c2f8bf7358b54602"),
+)
 CHAVE_SERVIDOR = bytes.fromhex("7bfcf0e8d9e6b9ee31747576716227a0bec139569c243110a49e59cc40ba2cfc")
 URL_ATIVACAO = "https://autofarm-ativacao-licencas.fancyfern1024.chatgpt.site/ativar"
 _FORMATO = b"AutoFarmToken\x00\x01"
